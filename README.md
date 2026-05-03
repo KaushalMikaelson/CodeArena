@@ -17,9 +17,35 @@ A fast, scalable platform for solving coding challenges with multi-language supp
 - GET http://127.0.0.1:8080/api/problems
 - GET http://127.0.0.1:8080/api/problems/by-tag
 
-## NodeJs Supported endpoints:
-- 
-- 
+## Node.js Backend Supported Endpoints:
+- `POST /api/v1/auth/register`: User Registration
+- `POST /api/v1/auth/login`: User Login
+- `GET /api/v1/user/logout`: User Logout
+- `GET /api/test`: Health Check
+
+## Setup Instructions
+
+1. Clone the repository
+2. Install dependencies for the root and the backend:
+   ```bash
+   npm install
+   ```
+3. Set up environment variables:
+   ```bash
+   cp node-backend/.env.example node-backend/.env
+   # Make sure to update the credentials in the .env file!
+   ```
+4. Generate the Prisma database client:
+   ```bash
+   npm run prisma:generate
+   ```
+
+## Running the Project
+
+*   **Development mode:** `npm run dev`
+*   **Production mode:** `npm start`
+*   **Tests:** `npm test`
+
 ## ER Model
 ![ER Diagram](docs/ERR_modele.png)
 

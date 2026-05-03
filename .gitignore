@@ -7,3 +7,13 @@ mysql-data/
 
 *.pdb
 **/node_modules/
+
+# Environment variables — NEVER commit .env
+.env
+.env.local
+.env.*.local
+
+# Build / coverage
+dist/
+build/
+coverage/

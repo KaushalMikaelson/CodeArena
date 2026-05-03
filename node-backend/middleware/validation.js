@@ -35,11 +35,10 @@ const validateRegistration = [
 ];
 
 const validateLogin = [
-  body('email')
+  body('username')
     .trim().escape()
-    .notEmpty().withMessage('Email is required')
-    .isEmail().withMessage('Invalid email address')
-    .normalizeEmail(),
+    .notEmpty().withMessage('Username is required')
+    .isAlphanumeric().withMessage('Username must be alphanumeric'),
 
   body('password')
     .notEmpty().withMessage('Password is required'),

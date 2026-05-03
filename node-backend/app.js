@@ -1,14 +1,3 @@
-process.on('unhandledRejection', (reason, promise) => {
-  console.error('UNHANDLED REJECTION! 💥 Shutting down...');
-  console.error('Reason:', reason);
-  console.error('Promise:', promise);
-});
-process.on('uncaughtException', (err) => {
-  console.error('UNCAUGHT EXCEPTION! 💥 Shutting down...');
-  console.error(err.name, err.message);
-  process.exit(1);
-});
-
 import express from 'express';
 import config from './config/config.js';
 import authRouter from './routes/authRoutes.js';
@@ -16,28 +5,45 @@ import userRouter from './routes/userRoutes.js';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import helmet from 'helmet';
-import errorMiddleware from './middleware/errorMiddleware.js'
+import cookieParser from 'cookie-parser';
+import errorMiddleware from './middleware/errorMiddleware.js';
+import { apiLimiter } from './middleware/rateLimiter.js';
 
 const app = express();
-//const corsOptions = {
-//  origin: '',
-//}
 
+// ─── Security ───────────────────────────────────────────────────────────────
 app.use(helmet());
-app.use(cors());
 
+// Adjust CORS origins via CORS_ORIGIN env var in production
+const corsOptions = {
+  origin: process.env.CORS_ORIGIN || 'http://localhost:3000',
+  credentials: true,
+};
+app.use(cors(corsOptions));
+
+// ─── Body Parsing ────────────────────────────────────────────────────────────
+app.use(cookieParser());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// app.use(express.static(path.join(__dirname, 'public')));
+// ─── Rate Limiting ───────────────────────────────────────────────────────────
+app.use('/api/', apiLimiter);
 
+// ─── Health / Test Route ─────────────────────────────────────────────────────
+app.get('/api/test', (req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    message: 'CodeArena API is up and running 🚀',
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development',
+  });
+});
+
+// ─── Application Routes ──────────────────────────────────────────────────────
 app.use('/api/v1/auth', authRouter);
 app.use('/api/v1/user', userRouter);
 
+// ─── Error Handling ──────────────────────────────────────────────────────────
 app.use(errorMiddleware);
-
-app.listen(config.port, () => {
-  console.log("server RUNNING on port : " + config.port);
-});
 
 export default app;

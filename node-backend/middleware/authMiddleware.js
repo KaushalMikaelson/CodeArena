@@ -1,7 +1,9 @@
-import jwt from "jsonwebtoken"
-import errorHandler from "../utils/errorHandler";
-import config from "../config/config";
-import prisma_db from "../prisma/db";
+import jwt from "jsonwebtoken";
+import errorHandler from "../utils/errorHandler.js";
+import config from "../config/config.js";
+import prisma_db from "../prisma/db.js";
+
+const secure = process.env.NODE_ENV === 'production';
 
 const refreshTokenMiddleware = async (req, res, next) => {
   try {
@@ -40,12 +42,15 @@ const refreshTokenMiddleware = async (req, res, next) => {
     }
   }
 };
-const revokeToken = await (req, res, next) => {
+const revokeToken = async (req, res, next) => {
   try {
-
+    // TODO: implement token blocklist (e.g. Redis or DB blacklist)
+    res.clearCookie('accessToken');
+    res.clearCookie('refreshToken');
+    next();
   } catch (error) {
     next(new errorHandler.UnauthorizedError("Your token is revoked"));
   }
-}
+};
 
 export default refreshTokenMiddleware;

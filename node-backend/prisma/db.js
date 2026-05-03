@@ -1,4 +1,4 @@
-const { PrismaClient } = await import('@prisma/client');
+import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import config from '../config/config.js';
 import errorHandler from '../utils/errorHandler.js';
@@ -28,7 +28,7 @@ const checkUser = async (username, password) => {
     }
     return user;
   } catch (error) {
-    next(new errorHandler.UnauthorizedError(`Authentication failed: ${error.message}`));
+    throw new errorHandler.UnauthorizedError(`Authentication failed: ${error.message}`);
   }
 }
 
@@ -60,20 +60,19 @@ const removeUser = async (username) => {
       where: { username },
     });
   } catch (error) {
-    next(new errorHandler.InternalServerError(`removeUser failed: ${error.message}`));
+    throw new errorHandler.InternalServerError(`removeUser failed: ${error.message}`);
   }
 }
 
-const updateUser = async () => {
+const updateUser = async (username, fields = {}) => {
   try {
     const update = await prisma.users.update({
       where: { username },
-      data: {
-        password_hash: 'new password',
-      }
-    })
+      data: fields,
+    });
+    return update;
   } catch (error) {
-    next(new errorHandler.InternalServerError(`updateUser failed: ${error.message}`));
+    throw new errorHandler.InternalServerError(`updateUser failed: ${error.message}`);
   }
 }
 

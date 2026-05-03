@@ -3,6 +3,8 @@ import errorHandler from "../utils/errorHandler.js";
 import prisma_db from "../prisma/db.js";
 import config from "../config/config.js";
 
+const secure = process.env.NODE_ENV === 'production';
+
 const generateToken = (payload) => {
   const accessToken = jwt.sign(payload, config.jwtSecret, {
     expiresIn: config.jwtExpiresIn,
@@ -25,12 +27,12 @@ const setAuthCookies = (res, accessToken, refreshToken) => {
 
   res.cookie("accessToken", accessToken, {
     ...cookieOptions,
-    maxAge: config.jwtExpiresIn * 1000, // milliseconds
+    maxAge: 60 * 60 * 1000, // 1 hour in ms
   });
 
   res.cookie("refreshToken", refreshToken, {
     ...cookieOptions,
-    maxAge: config.jwtRefreshExpiresIn * 1000,
+    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days in ms
   });
 };
 
